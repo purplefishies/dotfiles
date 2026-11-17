@@ -39,6 +39,7 @@ alias ztheme='(){ export ZSH_THEME="$@" && source $ZSH/oh-my-zsh.sh }'
 
 # Uncomment the following line to use case-sensitive completion.
 # CASE_SENSITIVE="true"
+CASE_SENSITIVE=true
 
 # Uncomment the following line to use hyphen-insensitive completion.
 # Case-sensitive completion must be off. _ and - will be interchangeable.
@@ -93,7 +94,21 @@ setopt EXTENDED_HISTORY
 setopt INC_APPEND_HISTORY
 setopt HIST_FIND_NO_DUPS
 setopt HIST_IGNORE_ALL_DUPS
-setopt HIST_IGNORE_SPACE
+unsetopt HIST_IGNORE_SPACE
+autoload -Uz add-zsh-hook
+_ignore_tabbed_history() {
+    local line=${1%$'\n'}
+    [[ $line == $'\t'* ]] && return 1
+
+    local leading=${line%%[!$' \t']*}
+    local normalized=${line#$leading}
+    if [[ $normalized != $line ]]; then
+        print -sr -- "$normalized"
+        return 1
+    fi
+    return 0
+}
+add-zsh-hook zshaddhistory _ignore_tabbed_history
 setopt HIST_NO_FUNCTIONS 
 setopt nonomatch
 setopt no_hist_verify
@@ -330,10 +345,10 @@ fi
 
 # !! Contents within this block are managed by juliaup !!
 
-path=('/home/jdamon/.juliaup/bin' $path)
+path=("${HOME}/.juliaup/bin" $path)
 export PATH
 # Tab completion for juliaup and julia channel selection
-[ -f "/home/jdamon/.julia/juliaup/completions/zsh.zsh" ] && source "/home/jdamon/.julia/juliaup/completions/zsh.zsh"
+[ -f "${HOME}/.julia/juliaup/completions/zsh.zsh" ] && source "${HOME}/.julia/juliaup/completions/zsh.zsh"
 
 # <<< juliaup initialize <<<
 export PATH="/home/jdamon/bin:$PATH"
